@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AgendaPro - Agendamento Rápido</title>
+    <style>
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg-color: #f3f4f6;
+            --card-bg: #ffffff;
+            --text-color: #1f2937;
+            --gray-light: #e5e7eb;
+            --success: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        /* Simulação de Tela de Celular */
+        .phone-container {
+            width: 100%;
+            max-width: 380px;
+            height: 750px;
+            background-color: var(--card-bg);
+            border-radius: 40px;
+            box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            border: 8px solid #111827;
+        }
+
+        /* Barra Superior do App */
+        .app-header {
+            background-color: var(--primary);
+            color: white;
+            padding: 20px;
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: bold;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Conteúdo Rolável */
+        .app-body {
+            flex: 1;
+            padding: 20px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .section-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #4b5563;
+            margin-bottom: 8px;
+        }
+
+        /* Inputs e Formulários */
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        input[type="text"], input[type="date"] {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid var(--gray-light);
+            border-radius: 10px;
+            font-size: 0.95rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+        }
+
+        /* Grade de Horários */
+        .time-slots {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .time-slot {
+            padding: 10px;
+            text-align: center;
+            background-color: var(--bg-color);
+            border: 1px solid var(--gray-light);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: all 0.2s;
+        }
+
+        .time-slot:hover {
+            background-color: #e0e7ff;
+            border-color: var(--primary);
+        }
+
+        .time-slot.selected {
+            background-color: var(--primary);
+            color: white;
+            border-color: var(--primary);
+        }
+
+        /* Botão de Ação */
+        .btn-schedule {
+            background-color: var(--success);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            margin-top: auto;
+        }
+
+        .btn-schedule:hover {
+            background-color: #059669;
+        }
+
+        /* Alerta de Sucesso */
+        .success-message {
+            display: none;
+            background-color: #d1fae5;
+            color: #065f46;
+            padding: 12px;
+            border-radius: 8px;
+            text-align: center;
+            font-size: 0.9rem;
+            font-weight: 500;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="phone-container">
+        <div class="app-header">
+            ✂️ Studio Barber & Nails
+        </div>
+
+        <div class="app-body">
+            
+            <div class="input-group">
+                <label class="section-title" for="clientName">Seu Nome:</label>
+                <input type="text" id="clientName" placeholder="Ex: Vitor Silva">
+            </div>
+
+            <div class="input-group">
+                <label class="section-title" for="appointmentDate">Escolha o Dia:</label>
+                <input type="date" id="appointmentDate">
+            </div>
+
+            <div>
+                <label class="section-title">Horários Disponíveis:</label>
+                <div class="time-slots" id="timeSlotsContainer">
+                    <div class="time-slot" onclick="selectTime(this)">09:00</div>
+                    <div class="time-slot" onclick="selectTime(this)">10:00</div>
+                    <div class="time-slot" onclick="selectTime(this)">11:00</div>
+                    <div class="time-slot" onclick="selectTime(this)">13:30</div>
+                    <div class="time-slot" onclick="selectTime(this)">14:30</div>
+                    <div class="time-slot" onclick="selectTime(this)">15:30</div>
+                    <div class="time-slot" onclick="selectTime(this)">17:00</div>
+                    <div class="time-slot" onclick="selectTime(this)">18:00</div>
+                </div>
+            </div>
+
+            <div id="successAlert" class="success-message">
+                Agendamento realizado! Redirecionando para o WhatsApp...
+            </div>
+
+            <button class="btn-schedule" onclick="fazerAgendamento()">
+                📅 Confirmar Agendamento
+            </button>
+
+        </div>
+    </div>
+
+    <script>
+        let selectedTimeSlot = null;
+
+        // Função para selecionar o horário
+        function selectTime(element) {
+            // Remove a seleção anterior
+            const slots = document.querySelectorAll('.time-slot');
+            slots.forEach(slot => slot.classList.remove('selected'));
+            
+            // Adiciona a seleção no item clicado
+            element.classList.add('selected');
+            selectedTimeSlot = element.innerText;
+        }
+
+        // Função para disparar a lógica de agendamento e simular o WhatsApp
+        function fazerAgendamento() {
+            const name = document.getElementById('clientName').value.trim();
+            const date = document.getElementById('appointmentDate').value;
+            const alertBox = document.getElementById('successAlert');
+
+            if (!name) {
+                alert('Por favor, digite seu nome.');
+                return;
+            }
+
+            if (!date) {
+                alert('Por favor, selecione uma data.');
+                return;
+            }
+
+            if (!selectedTimeSlot) {
+                alert('Por favor, selecione um horário disponível.');
+                return;
+            }
+
+            // Exibe mensagem de sucesso visual
+            alertBox.style.display = 'block';
+
+            // Simula a mensagem automática do WhatsApp citada na ideia do projeto
+            const textoMensagem = `Olá! Novo agendamento: ${name} para o dia ${date} às ${selectedTimeSlot}.`;
+            const numeroProfissional = "5527999999999"; // Exemplo de número do dono
+
+            setTimeout(() => {
+                // Abre o link do WhatsApp com a mensagem formatada
+                const urlWhatsApp = `https://api.whatsapp.com/send?phone=${numeroProfissional}&text=${encodeURIComponent(textoMensagem)}`;
+                window.open(urlWhatsApp, '_blank');
+            }, 1500);
+        }
+    </script>
+</body>
+</html>
